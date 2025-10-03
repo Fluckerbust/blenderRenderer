@@ -1,0 +1,35 @@
+# Dockerfile for Blender MCP Server
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
+COPY blender-open-mcp/pyproject.toml ./
+COPY blender-open-mcp/src ./src/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -e .
+
+# Copy the rest of the application
+COPY blender-open-mcp/ ./
+
+# Create a simple HTTP bridge for the MCP server
+COPY docker/mcp-http-bridge.py ./
+
+# Install additional dependencies for HTTP bridge
+RUN pip install --no-cache-dir flask flask-cors
+
+# Expose the port for the HTTP bridge
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/health || exit 1
+
+# Start the HTTP bridge
+CMD ["python", "mcp-http-bridge.py"]

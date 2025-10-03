@@ -1,0 +1,59 @@
+# Core web framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Document processing
+beautifulsoup4==4.12.2
+lxml==4.9.3
+html5lib==1.1
+markdownify==0.11.6
+
+# Text processing and tokenization
+tiktoken==0.5.1
+nltk==3.8.1
+
+# Vector database and search
+faiss-cpu==1.7.4
+numpy==1.24.3
+
+# Embeddings (with fallbacks)
+sentence-transformers==2.2.2
+transformers==4.35.2
+torch==2.1.1
+openai==1.3.5
+
+# Traditional ML fallbacks
+scikit-learn==1.3.2
+scipy==1.11.4
+
+# Database
+# sqlite3 is built into Python
+
+# Utilities
+# pathlib is built into Python
+typing-extensions==4.8.0
+pydantic==2.5.0
+python-multipart==0.0.6
+
+# Async and performance
+# asyncio is built into Python
+# concurrent.futures is built into Python  
+# threading is built into Python
+
+# Optional: GPU support (comment out if not needed)
+# torch-audio==2.1.1
+# torchaudio==2.1.1
+
+# Development and testing (optional)
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+
+# System monitoring
+psutil==5.9.6
+
+# Logging and monitoring
+structlog==23.2.0
+
+# Environment and configuration
+python-dotenv==1.0.0

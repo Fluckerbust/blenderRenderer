@@ -1,0 +1,40 @@
+# Blender MCP Server with HTTP Bridge
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
+COPY docker/requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the MCP server source from host
+COPY blender-open-mcp/src/ ./src/
+COPY blender-open-mcp/pyproject.toml .
+
+# Install the MCP server
+RUN pip install -e .
+
+# Copy the RAG integration, liaison system, safe asset system, and HTTP bridge
+COPY rag_autonomous_asset_integration.py .
+COPY blender_asset_liaison.py .
+COPY safe_asset_generator.py .
+COPY enhanced_safe_asset_bridge.py .
+COPY docker/mcp-http-bridge.py .
+
+# Expose the HTTP bridge port
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:5000/health')" || exit 1
+
+# Start the HTTP bridge
+CMD ["python", "mcp-http-bridge.py"]

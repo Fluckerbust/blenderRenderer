@@ -1,0 +1,23 @@
+# Simple Validation Service Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install dependencies
+RUN pip install flask flask-cors
+
+# Create directories
+RUN mkdir -p /app/validation /app/previews
+
+# Copy validation server
+COPY simple_validation_server.py /app/
+
+# Expose port
+EXPOSE 9877
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:9877/health || exit 1
+
+# Start server
+CMD ["python", "simple_validation_server.py"]
